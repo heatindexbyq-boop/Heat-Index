@@ -17,39 +17,11 @@ app.post("/api/create-checkout-session", async (req, res) => {
       return res.status(400).json({ error: "Invalid amount" });
     }
 
-    const session = await const session = await stripe.checkout.sessions.create({
-  mode: "payment",
-  ui_mode: "hosted",
-  success_url: `${process.env.DOMAIN || "https://heat-index.onrender.com"}/?success=true&session_id={CHECKOUT_SESSION_ID}`,
-  cancel_url: `${process.env.DOMAIN || "https://heat-index.onrender.com"}/`,
-  line_items: [
-    {
-      price_data: {
-        currency: "usd",
-        product_data: {
-          name: itemName || "Heat Index Item",
-        },
-        unit_amount: unitAmount,
-      },
-      quantity: parseInt(quantity, 10) || 1,
-    },
-  ],
-  billing_address_collection: "auto",
-  phone_number_collection: { enabled: true },
-  automatic_tax: { enabled: false },
-  allow_promotion_codes: false,
-  submit_type: "auto",
-  shipping_address_collection: {
-    allowed_countries: ["CA", "MX", "US"],
-  },
-  integration_identifier: "hosted_web_0002",
-  origin_context: "web",
-  ...(customerEmail && { customer_email: customerEmail }),
-});
+    const session = await stripe.checkout.sessions.create({
       mode: "payment",
       ui_mode: "hosted",
-      success_url: `${process.env.DOMAIN || "http://localhost:4242"}/?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.DOMAIN || "http://localhost:4242"}/`,
+      success_url: `${process.env.DOMAIN || "https://heat-index.onrender.com"}/?success=true&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.DOMAIN || "https://heat-index.onrender.com"}/`,
       line_items: [
         {
           price_data: {
@@ -70,8 +42,6 @@ app.post("/api/create-checkout-session", async (req, res) => {
       shipping_address_collection: {
         allowed_countries: ["CA", "MX", "US"],
       },
-     
-      },
       integration_identifier: "hosted_web_0002",
       origin_context: "web",
       ...(customerEmail && { customer_email: customerEmail }),
@@ -86,5 +56,5 @@ app.post("/api/create-checkout-session", async (req, res) => {
 
 const PORT = process.env.PORT || 4242;
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
