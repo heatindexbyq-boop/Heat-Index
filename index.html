@@ -106,242 +106,489 @@ footer{margin-top:56px;color:var(--mut)}
 .cbar a:hover{color:var(--acc)}
 h1.ctitle{font-size:clamp(64px,16vw,200px);margin:22px 0 14px}
 .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.badge{border:1px solid var(--line);padding:6px 10px;color:var(--mut);text-decoration:none;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px}
-.ogrp{margin:18px 0}
+.badge{border:1px solid var(--line);padding:6px 10px;color:var(--mut);text-decoration:none;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+a.badge{color:var(--acc);border-color:var(--acc)}
+a.badge:hover{background:var(--acc);color:var(--accfg)}
+.more-h{margin:56px 0 16px;color:var(--mut)}
+.ogrp{margin:14px 0}
 .ochips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.ochip{padding:8px 14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit;color:var(--fg)}
-.ochip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.contact{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
-.clist{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.chip2{padding:8px 14px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--fg)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
-.modal.on{display:flex}
-.modalbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;max-width:480px;width:100%;max-height:90vh;overflow:auto;padding:28px}
-.lb{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:none;align-items:center;justify-content:center;padding:40px}
-.lb.on{display:flex}
-.lb img{max-width:100%;max-height:100%;object-fit:contain}
-.lb .x{position:absolute;top:16px;right:20px;font-size:28px;color:#fff;background:none;border:0;cursor:pointer}
+.ochip{background:rgba(166,107,255,.06);border:1px solid var(--line);color:var(--fg);padding:10px 14px;cursor:pointer;min-width:48px}
+.ochip:hover{border-color:var(--acc)}
+.ochip.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent;box-shadow:0 0 16px var(--g1)}
+.clist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip2{border:1px solid var(--acc);color:var(--fg);padding:9px 14px;text-decoration:none;font-size:14px;background:rgba(166,107,255,.08);word-break:break-all}
+a.chip2:hover{background:var(--acc);color:var(--accfg)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.on{display:flex}
+  .modalbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;max-width:480px;width:100%;max-height:90vh;overflow:auto;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .modalbox h2{margin:0 0 8px;font-size:28px}
+  .modalbox label{display:block;margin:14px 0 4px;font-size:13px;opacity:.7}
+  .modalbox input,.modalbox select,.modalbox textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--ink);font:inherit}
+  .payopts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .payopts button{flex:1;min-width:120px}
+
 </style>
 </head>
 <body>
-<nav>
-  <a href="#home"><span class="dot"></span>HEAT <b>INDEX</b></a>
-  <div class="navr">
-    <a class="btn mono" id="theme" href="#theme">Light</a>
-    <a class="btn mono" href="#manage">+ Manage</a>
-  </div>
+<main>
+<nav class="mono">
+  <a href="#home"><i class="dot"></i>Heat Index <b>by Q</b></a>
+  <div class="navr"><span id="count">000 items</span><a class="btn mono" id="mlink" href="#manage">+ Manage</a><button id="theme" class="btn mono">◐</button></div>
 </nav>
-<main id="view"><p style="padding:40px;text-align:center">Loading Heat Index…</p></main>
-<footer class="mono" style="margin-top:40px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between">
-  <span>© 2026 HEAT INDEX BY Q</span>
-</footer>
-<div id="lb" class="lb"><button class="x" id="lbx">×</button><img id="lbi" alt=""></div>
+<div id="view"><p style="padding:40px;text-align:center">Loading Heat Index…</p></div>
+<footer class="mono" id="foot">© 2026 Heat Index by Q</footer>
+</main>
+
 <script>
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pad=n=>String(n).padStart(3,"0");
-const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const PRICE={Tees:"$50",Hoodies:"$85","Long Sleeves":"$70",Pants:"$100",Shorts:"$80",Sets:"$150",Accessories:"$30"};
-const SEED=[
-  {id:"1",t:"University Tee",g:"Tees",p:"$50",d:"Navy Blue and Yellow University Tee shirt",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"2",t:"Black Long Sleeve",g:"Long Sleeves",p:"$70",d:"Black/white raglan with CHROME HEARTS lettering",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"3",t:"Colorful Hoodie",g:"Hoodies",p:"$85",d:"Multi-color zip-up with VALLEY DREAMS and 14 patches",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"4",t:"Black and White Hoodie",g:"Hoodies",p:"$85",d:"Black/white zip-up with American flag and VALLEY DREAMS text",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"5",t:"Socks ALL COLORS",g:"Accessories",p:"$20",d:"Packaged Supreme socks in multiple colors",sz:["One Size"],cl:[],img:""},
-  {id:"6",t:"Sweats and Hoodie set",g:"Sets",p:"$150",d:"Black Supreme hoodie + joggers",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"7",t:"Beanie",g:"Accessories",p:"$30",d:"Stacked Supreme beanies in multiple colors",sz:["One Size"],cl:[],img:""},
-  {id:"8",t:"Racing Set Black",g:"Sets",p:"$150",d:"Black track jacket and pants",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"9",t:"White Racing Set",g:"Sets",p:"$150",d:"White zip-up jacket and track pants with racing stripes",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"10",t:"Blue Long Sleeve",g:"Long Sleeves",p:"$70",d:"White/blue raglan with circular emblem",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"11",t:"Grey and Green Hoodie",g:"Hoodies",p:"$85",d:"Grey with neon green sp5der spiderweb graphic",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"12",t:"3/4 Shorts",g:"Shorts",p:"$70",d:"Black with logo pins and circular graphic",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"13",t:"Black and Yellow Tee Shirt",g:"Tees",p:"$50",d:"Yellow worldwide web graphic tee",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"14",t:"Pants Black and White",g:"Pants",p:"$100",d:"Bleached black pants with VERTABRAE leg text",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"15",t:"Pants Red and White",g:"Pants",p:"$100",d:"Red sweatpants with VERTABRAE leg text",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"16",t:"Black Pink Graphic Sweatpants",g:"Pants",p:"$100",d:"Black with pink VERTABRAE lettering",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"17",t:"Pants Orange",g:"Pants",p:"$100",d:"Orange wide-leg with white palm graphic",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"18",t:"Black and White Shorts",g:"Shorts",p:"$80",d:"Black with white VERT print and cross graphic",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"19",t:"Shorts Pink and Mint Green",g:"Shorts",p:"$80",d:"Mint green with pink VERT and cross",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"20",t:"Shorts Red and Black",g:"Shorts",p:"$80",d:"Red with black VERT block lettering",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"23",t:"Black Graphic Shorts",g:"Shorts",p:"$80",d:"Black with white circular hip graphic",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"24",t:"Grey Graphic Long Sleeve",g:"Long Sleeves",p:"$60",d:"Heather grey Raiders-style SAINT VANITY shield",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"26",t:"Coral Script Sweat Shorts",g:"Shorts",p:"$80",d:"Coral red with The Path to Paradise script",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"27",t:"Grey Graphic Pullover Hoodie",g:"Hoodies",p:"$85",d:"Heather grey with HOLY CROSS and flame graphics",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"28",t:"Faded Grey Snap Track Pants",g:"Pants",p:"$100",d:"Charcoal grey with snap buttons and circular graphic",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"29",t:"Flame Print Drawstring Shorts",g:"Shorts",p:"$80",d:"White with grey flame graphics",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"34",t:"Grey Bulldog Graphic Shorts",g:"Shorts",p:"$80",d:"Heather grey with red-capped bulldog",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"35",t:"Grey Graphic Sweat Shorts",g:"Shorts",p:"$80",d:"Grey with orange/white cartoon figure",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"37",t:"Graffiti Print Drawstring Shorts",g:"Shorts",p:"$80",d:"Grey multi-color graffiti",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"39",t:"Green Web Graphic Hoodie",g:"Hoodies",p:"$85",d:"Bright green sp5der web graphic",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"40",t:"Navy Studded Pullover Hoodie",g:"Hoodies",p:"$85",d:"Navy with silver stud sp5der script",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"41",t:"Black Neon Graphic Hoodie",g:"Hoodies",p:"$85",d:"Black pullover with neon green SP5DER graphics",sz:["S","M","L","XL"],cl:[],img:""},
-  {id:"43",t:"Flame Graphic Oversized Tee",g:"Tees",p:"$50",d:"Black/yellow versions with flame hem graphic and SATOSHI NAKAMOTO text",sz:["S","M","L","XL"],cl:[],img:""}
-];
-let items=[],site={},canEdit=true,tag="All",q="",sortBy="new";
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(3,"0");
+const esc=s=>String(s==null?"":s).replace(/&/g,String.fromCharCode(38,97,109,112,59)).replace(/</g,String.fromCharCode(38,108,116,59)).replace(/>/g,String.fromCharCode(38,103,116,59)).replace(/"/g,String.fromCharCode(38,113,117,111,116,59));
+let items=[], tag="All", q="", status="";
+const CATS=["Hoodies","Tees","Shirts","Long Sleeves","Pants","Shorts","Jackets","Sets","Sneakers","Accessories"];
+const PRICE={"Tees":50,"Shirts":50,"Long Sleeves":60,"Pants":100,"Hoodies":85,"Shorts":80,"Sets":150};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+let site={},siteDirty=false;
+const lst=s=>String(s||"").split(",").map(x=>x.trim().slice(0,20)).filter(Boolean).slice(0,20);
+const FOOT="© 2026 Heat Index by Q";
+const S=(k,d)=>(typeof site[k]==="string"&&site[k].trim())||d;
+const ck=c=>"c_"+slug(c).replace(/-/g,"_");
+const allCats=()=>[...new Set([...CATS,...items.map(i=>i.g).filter(Boolean)])];
+let canEdit=true,loaded=true;
+
 function loadData(){
   try{
-    const raw=localStorage.getItem("hi_items");
-    items=raw?JSON.parse(raw):SEED.map(x=>({...x,created:Date.now()}));
-    if(!raw)localStorage.setItem("hi_items",JSON.stringify(items));
-    site=JSON.parse(localStorage.getItem("hi_site")||"{}");
-  }catch(e){items=SEED;site={}}
+    items=JSON.parse(localStorage.getItem("hi_items")||"[]")||[];
+    site=JSON.parse(localStorage.getItem("hi_site")||"{}")||{};
+  }catch(e){items=[];site={}}
+  // Preload original items if empty
+  if(!items.length){
+    items = [{"id":"1796414086510","t":"University Tee","g":"Tees","p":"$50","d":"Navy Blue and Yellow University Tee shirt","created":1796414086510,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796509524618","t":"Red and Yellow Tee","g":"Tees","p":"$50","d":"A red short-sleeve crew-neck tee in 100% cotton, featuring a bold yellow \"NO GUTS NO GLORY\" slogan above a star and flame emblem, with a faded, washed-looking finish. Its relaxed silhouette and oversized-style fit give it a clean, confident streetwear look.\n\n\u2022 Color: Red with yellow graphic\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796509524618,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796509987580","t":"Black Graphic Back Tee","g":"Tees","p":"$50","d":"This black short-sleeve tee features bold pink gothic-style lettering arched across the back, flanked by pink cross motifs and a small centered text graphic. Made from 100% cotton with a classic crew neck and a relaxed streetwear fit.\n\n\u2022 Color: Black with pink accents\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796509987580,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796513418177","t":"Green Graphic Crew Tee","g":"Tees","p":"$50","d":"A short-sleeve crew-neck tee in 100% cotton, featuring a black stylized sports graphic across the chest and a blotchy, spray-dyed wash in darker green and yellow-green tones. The relaxed, streetwear-style fit has a classic straight cut and ribbed collar.\n\n\u2022 Color: Bright green with olive and yellow-green mottled tones\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796513418177,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796514914757","t":"Distressed Bird Graphic Tee","g":"Tees","p":"$50","d":"A white short-sleeve tee with a distressed orange and grey bird graphic across the chest and a grey \"Established 1930\" script beneath it. Made from 100% cotton, it has a relaxed streetwear fit with a crew neck and a vintage-inspired, worn-in print finish.\n\n\u2022 Color: White, orange, and grey\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796514914757,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796515080081","t":"Black Graphic Tee","g":"Tees","p":"$50","d":"This black short-sleeve crew-neck tee features a bold white arched lettering and illustrated winged creature graphic across the chest. Made from 100% cotton, it has a relaxed, oversized streetwear fit with a boxy silhouette.\n\n\u2022 Color: Black with white graphic\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796515080081,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796515445396","t":"Bulldog Varsity Graphic Tee","g":"Tees","p":"$50","d":"This white short-sleeve tee features a collegiate-style graphic of a bulldog wearing a red cap, framed by red-outlined lettering with a distressed, weathered print finish. Made from 100% cotton, it has a relaxed streetwear fit with a crew neck and a clean, versatile look.\n\n\u2022 Color: White with red and black print\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796515445396,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796517306854","t":"Navy Graphic Circle Tee","g":"Tees","p":"$50","d":"This navy short-sleeve tee features a bold red circular graphic across the chest with the bold text \"STOP BEING RACIST!\" in red lettering. Crafted from 100% cotton, it has a relaxed, oversized streetwear fit with a crew neckline.\n\n\u2022 Color: Navy with red graphic\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796517306854,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796517649903","t":"Graphic Print Tees","g":"Tees","p":"$50","d":"Two short-sleeve cotton tees, one white and one black with a faded wash, each featuring a bold wordmark, a red swoosh graphic, and a small tagline beneath. The 100% cotton relaxed fit with a crew neck gives these a clean, confident streetwear look.\n\n\u2022 Color: White and black with red accents\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796517649903,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796517773810","t":"Flame Graphic Oversized Tee","g":"Tees","p":"$50","d":"This short-sleeve tee in 100% cotton comes in black and yellow, with bold block lettering across the chest and a washed flame graphic rising from the hem on both the front and back. It has a relaxed, oversized streetwear fit with a crew neckline and dropped shoulders.\n\n\u2022 Color: Black and yellow\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796517773810,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796517556706","t":"Black Neon Graphic Hoodie","g":"Hoodies","p":"$85","d":"A black pullover hoodie with bold neon green graphics across the chest and sleeves, accented by white graphic details and a front kangaroo pocket. Made from 100% cotton with a relaxed fit, a hood, and ribbed cuffs and hem.\n\n\u2022 Color: Black with neon green and white\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796517556706,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796414842240","t":"Colorful Hoodie","g":"Hoodies","p":"$85","d":"Colorful Hoodie #14 Dreams ALL SIZES","created":1796414842240,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796414908006","t":"Black and White Hoodie","g":"Hoodies","p":"$85","d":"Black and White Forever Hoodie \u2014 Streetwear.\n\n\u2022 Color: Black and White\n\u2022 Size: ALL SIZES\n\u2022 Condition: Brand new","created":1796414908006,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796425746236","t":"Grey and Green Hoodie","g":"Hoodies","p":"$85","d":"Grey and Bright Green Hoodie All sizes available","created":1796425746236,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796426457319","t":"Black And Yellow Tee Shirt","g":"Hoodies","p":"$50","d":"Yellow short-sleeve tee with black \"worldwide web\" graphic.","created":1796426457319,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796513544140","t":"Grey Graphic Pullover Hoodie","g":"Hoodies","p":"$85","d":"A relaxed-fit heather grey pullover hoodie with a drawstring hood, front kangaroo pocket, and ribbed cuffs and hem. It features bold lettering across the chest and tribal-style flame graphics running down the sleeves, made from 100% cotton.\n\n\u2022 Color: Heather grey with darker grey graphics\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796513544140,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796517396456","t":"Green Web Graphic Hoodie","g":"Hoodies","p":"$85","d":"A bright green pullover hoodie with a large white web graphic and bold black lettering across the chest, plus small multicolored speckles on the body and sleeves. Made from 100% cotton, it has a relaxed streetwear fit with a front kangaroo pocket, ribbed cuffs, and a ribbed hem.\n\n\u2022 Color: Bright green with black and white graphics\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796517396456,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796517462471","t":"Navy Studded Pullover Hoodie","g":"Hoodies","p":"$85","d":"This navy pullover hoodie features a drawstring hood and a front kangaroo pocket, with silver studs outlining the pocket, cuffs, and hem and forming a stylized script graphic on the chest. Made from 100% cotton, it has a relaxed streetwear fit with a soft, washed-looking finish.\n\n\u2022 Color: Navy blue\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796517462471,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796414688957","t":"Black Long Sleeve","g":"Long Sleeves","p":"$70","d":"This 100% cotton long-sleeve tee features black raglan sleeves and a white body, with white blackletter-style lettering down both sleeves, a printed graphic on the chest, and lettering along the inside collar. The relaxed fit and bold contrast give it a clean, confident streetwear look.\n\n\u2022 Color: Black and white\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796414688957,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796425390671","t":"Blue Long Sleeve","g":"Long Sleeves","p":"$70","d":"A white long-sleeve tee with contrasting bright blue raglan sleeves, a crew neck, and a blue graphic emblem on the chest. Blue lettering runs down both sleeves, and the 100% cotton fabric gives it a fitted, streetwear look.\n\n\u2022 Color: White and blue\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796425390671,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796513347318","t":"Grey Graphic Long Sleeve","g":"Long Sleeves","p":"$60","d":"A relaxed-fit, crew-neck long-sleeve tee in heather grey with a large black shield-shaped emblem featuring a helmeted figure, plus bold lettering and a script line across the chest. Frayed raw-edge detailing appears at the hem and sleeves, with black accent marks on one sleeve, and the 100% cotton fabric gives it a clean, confident streetwear look.\n\n\u2022 Color: Heather grey with black and white graphics\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796513347318,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796514652754","t":"Faded Grey Snap Track Pants","g":"Pants","p":"$100","d":"These 100% cotton streetwear pants have an elastic waistband with cream drawstrings, side pockets, and a white circular graphic on the front. Snap buttons run down the outer leg seams, and the relaxed, wide-leg fit tapers slightly toward a flared hem, with a sun-faded wash throughout.\n\n\u2022 Color: faded charcoal grey with lighter washed areas\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796514652754,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796507577340","t":"Pants Black and White","g":"Pants","p":"$100","d":"Relaxed-fit black pants with an elastic waistband and a mottled, bleached-look wash in grey and white. Bold white block lettering reading VERTABRAE runs down one leg, and the 100% cotton fabric gives them a streetwear finish.\n\n\u2022 Color: Black and White\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796507577340,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796507667740","t":"Pants Red and White","g":"Pants","p":"$100","d":"Red sweatpants with an elastic waistband and side pockets, featuring large white block lettering running down the left leg. The relaxed, straight-leg fit and 100% cotton fabric give them a clean, confident streetwear look.\n\n\u2022 Color: Red and white\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796507667740,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796507714970","t":"Black Pink Graphic Sweatpants","g":"Pants","p":"$100","d":"These streetwear sweatpants feature an elastic waistband, side seam pockets, and a relaxed straight leg in black. Bold pink block lettering runs vertically down each leg, and the 100% cotton fabric gives a soft, structured look.\n\n\u2022 Color: Black with bright pink\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796507714970,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796507896836","t":"Pants Orange","g":"Pants","p":"$100","d":"Relaxed wide-leg sweatpants in a bright orange wash with a sun-faded, tonal gradient toward the hems and an elastic waistband with side pockets. A bold white graphic sits on the left thigh, and the 100% cotton build gives a clean, streetwear-ready look.\n\n\u2022 Color: Orange\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796507896836,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796515512776","t":"Graffiti Print Drawstring Shorts","g":"Shorts","p":"$80","d":"These relaxed streetwear shorts feature a light grey base covered in bold graffiti-style graphics, scribbles, and lettering in yellow, orange, pink, green, and black, with neon yellow drawstrings at the elastic waist. Crafted from 100% cotton, they have a loose, knee-length fit with side pockets for an easy, expressive everyday look.\n\n\u2022 Color: Light grey with multicolour graffiti print\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796515512776,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796425937684","t":"3/4 Shorts","g":"Shorts","p":"$70","d":"Long Black Shorts With Logo Pins On Side All Sizes","created":1796425937684,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796508344286","t":"Black and White Shorts","g":"Shorts","p":"$80","d":"Relaxed-fit black shorts with an elastic waistband, white drawstring cords, and zip pockets, made from 100% cotton. A white vertical VERT print runs down one leg, a photographic cross graphic with a red accent sits on the other, and the hems are distressed for a worn-in streetwear look.\n\n\u2022 Color: Black and white\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796508344286,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796508527018","t":"Shorts Pink and Mint Green","g":"Shorts","p":"$80","d":"These streetwear shorts feature an elastic waistband, side pockets, and a relaxed mid-thigh fit in a mint green fabric. Bold pink graphics run down the left leg with the VERT lettering and a large cross-style design with a 6 on the right leg.\n\n\u2022 Color: Mint green with pink\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: Nylon and Polyester","created":1796508527018,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796508580275","t":"Shorts Red and Black","g":"Shorts","p":"$80","d":"Relaxed-fit red shorts with an elastic waist, cream drawstring ties, and raw frayed hems, featuring large black blocky VERT lettering down the leg and a small black icon on the hip. Made from 100% cotton, they offer a laid-back streetwear look with a bold graphic statement.\n\n\u2022 Color: Red and black\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796508580275,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796511411892","t":"Black Graphic Shorts","g":"Shorts","p":"$80","d":"Relaxed-fit black shorts in 100% cotton with an elasticated waistband, drawstring, side pockets, and raw distressed hems. A white circular graphic with lettering sits on the left hip for a clean streetwear finish.\n\n\u2022 Color: Black, washed finish\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796511411892,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796513481460","t":"Coral Script Sweat Shorts","g":"Shorts","p":"$80","d":"Relaxed sweat shorts in a coral-red wash with a sprayed, sun-faded finish, featuring a white script graphic across the front and a small white graphic on the lower right leg. Made from 100% cotton, they have an elastic waistband with white drawstrings, side pockets, and a loose, mid-thigh fit.\n\n\u2022 Color: Coral red with faded orange wash\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796513481460,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796514735746","t":"Flame Print Drawstring Shorts","g":"Shorts","p":"$80","d":"Relaxed white shorts with a wide-leg cut, elastic waistband, and drawstring tie, featuring large grey flame-style graphics down both legs and a small red accent mark near the hem. Made from 100% cotton for a comfortable, streetwear-inspired fit.\n\n\u2022 Color: White with grey\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796514735746,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796515199828","t":"Red Drawstring Patch Shorts","g":"Shorts","p":"$80","d":"Relaxed red shorts with an elastic waistband, white drawstring ties, and a cream-and-black embroidered patch with a graphic motif on the left leg. Made from 100% cotton, they feature raw-cut hems and a loose, streetwear-inspired fit.\n\n\u2022 Color: Red\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796515199828,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796515287069","t":"Grey Bulldog Graphic Shorts","g":"Shorts","p":"$80","d":"Heather grey 100% cotton shorts with an elastic waistband, side pockets, raw-cut hems, and paint-splatter distressing. A red-capped bulldog graphic in red, black, and white sits on the right leg, and the relaxed, mid-length fit gives a streetwear look.\n\n\u2022 Color: Heather grey with red and black graphic accents\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796515287069,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796515358047","t":"Grey Graphic Sweat Shorts","g":"Shorts","p":"$80","d":"Heather grey 100% cotton shorts with an elastic waistband, lace-trimmed waist edge, side pockets, and raw cut hems. A bold orange and white cartoon figure graphic runs down the right leg, with paint-splatter detailing for a relaxed streetwear look.\n\n\u2022 Color: Heather grey with orange and white graphic\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796515358047,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796425006879","t":"White Racing set","g":"Sets","p":"$150","d":"This 100% cotton two-piece set includes a light grey zip-up hooded jacket and matching track pants, both finished with peach and dark brown racing stripes along the sleeves and sides. Crest emblems, white chest lettering, and elastic cuffs and waistband give it a clean, athletic streetwear look.\n\n\u2022 Color: White, peach and dark brown\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796425006879,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796424665436","t":"Sweats and Hoodie set","g":"Sets","p":"$150","d":"This streetwear set pairs a black pullover hoodie with matching black jogger sweatpants, both finished with ribbed cuffs and hems and featuring large white raised lettering across the hood, sleeves, and leg. The relaxed hoodie and jogger fit is made from 100% cotton and includes a drawstring waistband and a small white circular graphic on the sleeve and cuff.\n\n\u2022 Color: Black with white\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796424665436,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796424943863","t":"Racing Set Black","g":"Sets","p":"$150","d":"This streetwear set pairs a black hooded full-zip track jacket with matching track pants, featuring white contrast piping, striped side panels, embroidered crest and script graphics on the chest, and elastic cuffs and waistband for a relaxed fit. The seller states the material is 100% cotton.\n\n\u2022 Color: Black with white and grey accents\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796424943863,"sz":["S","M","L","XL","XXL"],"cl":[]},{"id":"1796514822688","t":"Ski Mask","g":"Accessories","p":"$30","d":"Two streetwear balaclava-style hoods with a fitted head cover and extended neck panel, one black with white lettering along the side and one white with a black circular emblem featuring stars and a flame-like graphic on the front. Made from 100% cotton, the pieces sit close to the head with a cord detail visible on the black version.\n\n\u2022 Color: Black and white\n\u2022 Size: All sizes\n\u2022 Condition: Brand new\n\u2022 Material: 100% cotton","created":1796514822688,"sz":[],"cl":[]},{"id":"1796415026622","t":"Socks ALL COLORS","g":"Accessories","p":"$20","d":"ALL COLORS BRAND NEW","created":1796415026622,"sz":[],"cl":["All Colors"]},{"id":"1796424795717","t":"Beanie","g":"Accessories","p":"$30","d":"SUP Beanie. Streetwear accessories ready for your rotation.\n\n\u2022 Color: ALL COLORS\n\u2022 Size: ALL SIZES\n\u2022 Condition: Brand new","created":1796424795717,"sz":[],"cl":[]}];
+    saveData();
+  }
+  // Ensure items have required fields
+  items=items.map(i=>({...i,id:String(i.id||Date.now()),imgs:i.imgs||(i.img?[i.img]:[]),sz:i.sz||[],cl:i.cl||[]}));
 }
-function saveItems(){localStorage.setItem("hi_items",JSON.stringify(items))}
-function saveSite(){localStorage.setItem("hi_site",JSON.stringify(site))}
-function S(k,d){return site[k]!=null?site[k]:d}
-function allCats(){return [...new Set(items.map(i=>i.g).filter(Boolean))]}
+function saveData(){
+  try{
+    localStorage.setItem("hi_items",JSON.stringify(items));
+    localStorage.setItem("hi_site",JSON.stringify(site));
+  }catch(e){alert("Storage full — export your data and clear old photos if needed.")}
+}
+function saveItem(rec){
+  const idx=items.findIndex(x=>String(x.id)===String(rec.id));
+  if(idx>=0)items[idx]={...items[idx],...rec};
+  else items.push(rec);
+  saveData();
+}
+function deleteItem(id){
+  items=items.filter(x=>String(x.id)!==String(id));
+  saveData();
+}
+
 function emptyMsg(){if(items.length)return "No results";return canEdit?"Nothing listed yet.<br><a class='cta mono' style='margin-top:16px' href='#manage'>+ Add your first item</a>":"New drops coming soon."}
+function rerender(){$("count").textContent=pad(items.length)+" items";const h=location.hash.slice(1);if((h==="manage"||h.startsWith("edit-"))&&$("f-t")){renderList();return}render()}
+
 function home(){
   $("view").innerHTML=`
   ${tag==="All"?`<h1><span>Heat</span><br><b>Index</b><small>by Q</small></h1>
-  <p class="sub">${esc(S("sub","Every streetwear drop in one clean list. Tap an item to see the details."))}</p>`:`<section class="chero"><div class="ctick mono"><div>${(esc(tag.toUpperCase())+"  ✦  ").repeat(14)}</div></div><div class="cbar mono"><a href="#home">← All drops</a><span>${pad(items.filter(i=>i.g===tag).length)} pieces</span></div><h1 class="ctitle"><span>${esc(tag)}</span></h1><p class="sub">${esc(S("tag_"+slug(tag),""))}</p></section>`}
+  <p class="sub">${esc(S("sub","Every streetwear drop in one clean list. Tap an item to see the details."))}</p>`:`<section class="chero"><div class="ctick mono"><div>${(esc(tag.toUpperCase())+"  ✦  ").repeat(14)}</div></div><div class="cbar mono"><a href="#home">← All drops</a><span>${pad(items.filter(i=>i.g===tag).length)} pieces</span></div><h1 class="ctitle"><span>${esc(tag)}</span></h1><p class="sub">${esc(S(ck(tag),TAG[tag]||"The latest pieces in "+tag+"."))}</p></section>`}
+  ${tag==="All"?`<div class="pills mono"><span><i class="dot"></i>Live</span><span>${pad(items.length)} items</span><span>Tap to explore</span></div>`:""}
+  ${(items.length||S("mq",""))&&tag==="All"?`<div class="marquee mono"><div id="mq"></div></div>`:`<div style="height:28px"></div>`}
   <div class="cats" id="cats"></div>
-  <div class="bar"><input id="q" type="search" placeholder="Search drops…" value="${esc(q)}"><select id="srt"><option value="new">Newest first</option><option value="plow">Price: low to high</option><option value="phigh">Price: high to low</option><option value="az">A to Z</option></select></div>
+  <div class="bar"><input id="q" type="search" placeholder="Search drops…" value="${esc(q)}" aria-label="Search"><select id="srt" aria-label="Sort"><option value="new" ${sortBy==="new"?"selected":""}>Newest first</option><option value="plow" ${sortBy==="plow"?"selected":""}>Price: low to high</option><option value="phigh" ${sortBy==="phigh"?"selected":""}>Price: high to low</option><option value="az" ${sortBy==="az"?"selected":""}>A to Z</option></select></div>
   <section class="grid" id="grid"></section>`;
   const cnt=c=>items.filter(i=>i.g===c).length;
   $("cats").innerHTML=[["All",items.length],...allCats().map(c=>[c,cnt(c)])].map(([c,n])=>`<button class="cat ${c===tag?"on":""}" data-g="${esc(c)}"><b>${esc(c)}</b><span class="mono">${pad(n)}</span></button>`).join("");
-  $("cats").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;tag=b.dataset.g;location.hash=tag==="All"?"home":"cat-"+slug(tag)};
-  $("q").oninput=e=>{q=e.target.value;grid()};
-  $("srt").onchange=e=>{sortBy=e.target.value;grid()};
-  grid();
+  $("cats").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;tag=b.dataset.g;const h=tag==="All"?"home":"cat-"+slug(tag);if(location.hash.slice(1)===h)home();else location.hash=h};
+  $("q").oninput=e=>{q=e.target.value;$("grid").classList.remove("anim");grid();};
+  $("srt").onchange=e=>{sortBy=e.target.value;$("grid").classList.remove("anim");grid()};
+  if($("mq")){const cm=S("mq",""),w=cm?cm+"  ✦  ":items.map(i=>i.t.toUpperCase()).join("  ✦  ")+"  ✦  ";$("mq").textContent=w.repeat(cm?8:4)}
+  grid();$("grid").classList.add("anim");
+  applyTint(tag==="All"?null:tag);
 }
+let sortBy="new";
+const PAL={Hoodies:["#a66bff","#ff4fd8"],Shirts:["#d04fff","#ff7be5"],"Long Sleeves":["#8f6bff","#ff7bd0"],Sets:["#a05bff","#6bf0ff"],Tees:["#d04fff","#ff7be5"],Pants:["#7c7bff","#a66bff"],Shorts:["#9b6bff","#4fd8ff"],Jackets:["#8b3dff","#ff4f9a"],Sneakers:["#c06bff","#6bd0ff"],Accessories:["#a66bff","#ffd06b"]};
+const PAL2=[["#a66bff","#ff4fd8"],["#7c7bff","#c06bff"],["#b06bff","#6bd0ff"],["#d04fff","#ff9bf0"]];
+const TAG={Hoodies:"Layer up. Heavyweight fits for every season.",Shirts:"The everyday staple, done louder.","Long Sleeves":"Full-length fits for the in-between weather.",Sets:"Matching pieces, one complete fit.",Tees:"The everyday staple, done louder.",Pants:"Built for movement, cut for the fit.",Shorts:"Warm-weather rotation, sorted.",Jackets:"The outer layer that finishes the fit.",Sneakers:"Start from the ground up.",Accessories:"The details that complete it."};
+function palFor(c){if(PAL[c])return PAL[c];let s=0;for(const ch of String(c))s=(s*31+ch.charCodeAt(0))%PAL2.length;return PAL2[s]}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+function applyTint(c){const s=document.documentElement.style;if(!c){["--acc","--acc2","--g1","--g2"].forEach(k=>s.removeProperty(k));return}const p=palFor(c);s.setProperty("--acc",p[0]);s.setProperty("--acc2",p[1]);s.setProperty("--g1",hexA(p[0],.38));s.setProperty("--g2",hexA(p[1],.18))}
+const num=p=>{const m=String(p||"").replace(/,/g,"").match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):null};
+function sortList(l){const a=l.slice();
+  if(sortBy==="plow"||sortBy==="phigh"){const d=sortBy==="plow"?1:-1;a.sort((x,y)=>{const p=num(x.p),r=num(y.p);if(p==null&&r==null)return 0;if(p==null)return 1;if(r==null)return -1;return (p-r)*d})}
+  else if(sortBy==="az")a.sort((x,y)=>x.t.localeCompare(y.t));
+  else a.sort((x,y)=>(y.created||0)-(x.created||0));
+  return a}
 function grid(){
   const ql=q.toLowerCase();
-  const list=items.filter(i=>(tag==="All"||i.g===tag)&&i.t.toLowerCase().includes(ql));
-  $("grid").innerHTML=list.length?list.map((i,n)=>`<div class="card">
+  const list=sortList(items.filter(i=>(tag==="All"||i.g===tag)&&i.t.toLowerCase().includes(ql)));
+  $("grid").innerHTML=list.length?list.map((i,n)=>`<div class="card" style="--i:${Math.min(n,12)}">
     <a href="#item-${i.id}" style="text-decoration:none;color:inherit;display:block">
       <div class="img" ${i.img?`style="background-image:url('${i.img}')"`:""}></div>
       <div class="body">
         <div class="top mono"><span>No.${pad(items.indexOf(i)+1)}</span><span>${esc(i.g||"Drop")}</span></div>
         <h3>${esc(i.t)}</h3>
-        <div class="bot mono"><span>${esc(i.p||"View")}</span></div>
+        <div class="bot mono"><span>${esc(i.p||"View")}</span><span>→</span></div>
       </div>
     </a>
     <div style="padding:0 16px 16px">
-      <button class="cta" style="width:100%;padding:10px" onclick="event.stopPropagation();openBuy('${i.id}')">Pay with Stripe</button>
+      <button class="cta" style="width:100%;padding:10px 14px;font-size:14px" onclick="event.stopPropagation();openBuy('${i.id}')">Pay with Stripe</button>
     </div>
-  </div>`).join(""):`<div class="empty">No items</div>`;
+  </div>`).join("")
+  :`<div class="empty mono">${emptyMsg()}</div>`;
 }
 function item(id){
-  const i=items.find(x=>String(x.id)===String(id));
-  if(!i){$("view").innerHTML="<p>Item not found</p>";return}
-  const imgs=i.imgs&&i.imgs.length?i.imgs:(i.img?[i.img]:[]);
-  $("view").innerHTML=`
-  <p style="margin-top:20px"><a class="btn mono" href="#home">← Back</a></p>
-  <div class="detail">
-    <div>
-      <div class="pic" id="pic" style="${imgs[0]?`background-image:url('${imgs[0]}')`:""}"></div>
-      <div class="thumbs" id="thumbs">${imgs.map((u,k)=>`<img src="${u}" class="${k===0?"on":""}" data-k="${k}">`).join("")}</div>
+  const i=items.find(x=>String(x.id)===id);
+  if(!i){location.hash="home";return}
+  const c=i.c||"";
+  const sib=items.filter(x=>x.g===i.g),k=sib.indexOf(i),pv=sib[(k-1+sib.length)%sib.length],nx=sib[(k+1)%sib.length];
+  $("view").innerHTML=`<p style="margin-top:28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn mono" href="#${i.g?"cat-"+slug(i.g):"home"}">← ${esc(i.g||"All")}</a>${canEdit?`<a class="btn mono" href="#edit-${i.id}">✎ Edit</a>`:""}<span style="flex:1"></span>${sib.length>1?`<a class="btn mono" href="#item-${pv.id}">‹ Prev</a><a class="btn mono" href="#item-${nx.id}">Next ›</a>`:""}</p>
+  <div class="detail"><div><div class="pic" id="pic" ${i.img?`style="background-image:url('${i.img}')"`:""}></div><div class="thumbs" id="thumbs"></div></div>
+  <div><div class="badges"><span class="badge">No.${pad(items.indexOf(i)+1)}</span><span class="badge">Brand new</span>${i.g?`<a class="badge" href="#cat-${slug(i.g)}">${esc(i.g)}</a>`:""}</div>
+  <h2>${esc(i.t)}</h2>
+  ${i.p?`<div class="price">${esc(i.p)}</div>`:""}
+  ${i.d?`<p>${esc(i.d)}</p>`:""}
+  ${(i.sz&&i.sz.length)?`<div class="ogrp"><span class="mono">Size</span><div class="ochips" data-o="sz">${i.sz.map(s=>`<button type="button" class="ochip mono" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`:""}
+  ${(i.cl&&i.cl.length)?`<div class="ogrp"><span class="mono">Color</span><div class="ochips" data-o="cl">${i.cl.map(s=>`<button type="button" class="ochip mono" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`:""}
+  <div id="req" class="ogrp"></div>
+  <div class="contact"><span class="mono" style="color:var(--mut)">Contact</span><div class="clist"><span class="chip2">@sold.by.q_</span><a class="chip2" href="mailto:HeatIndexbyq@gmail.com">HeatIndexbyq@gmail.com</a>${c&&!/sold\.by\.q_/i.test(c)&&!/heatindexbyq/i.test(c)?(/^https?:\/\//.test(c)?`<a class="chip2" href="${esc(c)}" target="_blank" rel="noopener">${esc(c)}</a>`:`<span class="chip2">${esc(c)}</span>`):""}</div></div>
+  </div></div>`;
+  const im=i.imgs&&i.imgs.length?i.imgs:(i.img?[i.img]:[]);
+  if(im.length>1){
+    $("thumbs").innerHTML=im.map((s,k)=>`<img src="${s}" alt="" data-k="${k}" class="${k?"":"on"}">`).join("");
+    $("thumbs").onclick=e=>{const t=e.target.closest("img");if(!t)return;
+      $("pic").style.backgroundImage=`url('${im[+t.dataset.k]}')`;
+      [...$("thumbs").children].forEach(x=>x.classList.toggle("on",x===t))};
+  }
+  const pick={sz:"",cl:""};
+  const upd=()=>{
+    const need=[];if(i.sz&&i.sz.length&&!pick.sz)need.push("size");if(i.cl&&i.cl.length&&!pick.cl)need.push("color");
+    const msg=`Hi! I'd like ${i.t}${pick.sz?" in size "+pick.sz:""}${pick.cl?", color "+pick.cl:""}${i.p?" ("+i.p+")":""}.`;
+    $("req").innerHTML=need.length?`<div class="note" style="margin:0">Choose your ${need.join(" and ")} to request this item.</div>`:`<button class="cta" onclick="openBuy('${i.id}')">Pay with Stripe</button>`};
+  upd();
+  document.querySelectorAll(".ochips").forEach(g=>{g.onclick=e=>{const b=e.target.closest(".ochip");if(!b)return;const k=g.dataset.o;pick[k]=pick[k]===b.dataset.v?"":b.dataset.v;[...g.children].forEach(x=>x.classList.toggle("on",x.dataset.v===pick[k]));upd()}});
+  applyTint(i.g||null);
+  const pic=$("pic");
+  if(pic&&window.matchMedia&&matchMedia("(hover:hover)").matches){
+    pic.onmousemove=e=>{const r=pic.getBoundingClientRect();pic.style.backgroundSize="230%";pic.style.backgroundPosition=((e.clientX-r.left)/r.width*100)+"% "+((e.clientY-r.top)/r.height*100)+"%"};
+    pic.onmouseleave=()=>{pic.style.backgroundSize="";pic.style.backgroundPosition=""};
+  }
+  document.onkeydown=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(sib.length>1&&e.key==="ArrowLeft")location.hash="item-"+pv.id;
+    if(sib.length>1&&e.key==="ArrowRight")location.hash="item-"+nx.id;
+    if(e.key==="Escape")location.hash=i.g?"cat-"+slug(i.g):"home"};
+  const more=items.filter(x=>x.g===i.g&&x!==i).slice(0,4);
+  if(more.length)$("view").insertAdjacentHTML("beforeend",`<h3 class="mono more-h">More in ${esc(i.g)}</h3><div class="grid anim">${more.map((m,n)=>`<a class="card" style="--i:${n}" href="#item-${m.id}"><div class="img" ${m.img?`style="background-image:url('${m.img}')"`:""}></div><div class="body"><div class="top mono"><span>No.${pad(items.indexOf(m)+1)}</span><span>${esc(m.g||"Drop")}</span></div><h3>${esc(m.t)}</h3><div class="bot mono"><span>${esc(m.p||"View")}</span><span>→</span></div></div></a>`).join("")}</div>`);
+}
+function manage(editId){
+  if(!canEdit){$("view").innerHTML=`<p style="margin-top:28px"><a class="btn mono" href="#home">← Back</a></p><div class="empty mono" style="margin-top:28px">Only the store owner can manage items.</div>`;return}
+  const ed=editId?items.find(x=>String(x.id)===editId):null;
+  if(editId&&!ed){location.hash="manage";return}
+  pending="";srcImg=null;photos=(ed?(ed.imgs&&ed.imgs.length?ed.imgs:(ed.img?[ed.img]:[])):[]).map(u=>({u}));dragFrom=null;
+  $("view").innerHTML=`<p style="margin-top:28px"><a class="btn mono" href="#home">← Back</a></p>
+  <h1 style="font-size:clamp(40px,9vw,90px);margin:28px 0 0">${ed?"Edit":"Add"} <span>Item</span></h1>
+  <div class="form">
+    <label class="mono">NAME<input id="f-t" placeholder="Item name" value="${esc(ed?ed.t:"")}"></label>
+    <label class="mono">CATEGORY<select id="f-g">${allCats().map(c=>`<option ${ed&&ed.g===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
+    <label class="mono">PRICE<input id="f-p" value="${esc(ed?ed.p:"")}"></label>
+    <label class="mono">SIZES<input id="f-sz" value="${esc(ed?(ed.sz||[]).join(", "):"S, M, L, XL")}"></label>
+    <label class="mono">COLORS<input id="f-cl" value="${esc(ed?(ed.cl||[]).join(", "):"")}"></label>
+    <div class="gen">
+      <span class="mono">✦ DESCRIPTION GENERATOR</span>
+      <div class="g2">
+        <input id="g-col" placeholder="Color">
+        <input id="g-sz" placeholder="Size(s)" value="All sizes">
+        <select id="g-cond"><option>Brand new</option><option>New with tags</option><option>Like new</option></select>
+        <input id="g-mat" placeholder="Material" value="100% cotton">
+      </div>
+      <input id="g-vibe" placeholder="Vibe / style" value="streetwear">
+      <div class="btns">
+        <button type="button" class="btn mono" id="gen">✦ FROM FIELDS</button>
+        <button type="button" class="btn mono" id="gen2">↻ ANOTHER VERSION</button>
+      </div>
     </div>
-    <div>
-      <div class="badges"><span class="badge">No.${pad(items.indexOf(i)+1)}</span>${i.g?`<span class="badge">${esc(i.g)}</span>`:""}</div>
-      <h2>${esc(i.t)}</h2>
-      <div class="price">${esc(i.p||"")}</div>
-      <p>${esc(i.d||"")}</p>
-      <div id="req" style="margin-top:20px"><button class="cta" onclick="openBuy('${i.id}')">Pay with Stripe</button></div>
+    <label class="mono">DESCRIPTION<textarea id="f-d" rows="5">${esc(ed?ed.d:"")}</textarea></label>
+    <label class="mono">PHOTOS (drag to reorder, first is cover)<input id="f-i" type="file" accept="image/*" multiple></label>
+    <div class="pv" id="prev"></div>
+    <button id="add" class="cta mono" style="margin-top:16px">${ed?"Save changes":"Add to store"}</button>
+  </div>
+  <div class="form">
+    <label class="mono">Name<input id="f-t" placeholder="Item name" value="${esc(ed?ed.t:"")}"></label>
+    <label class="mono">Category<select id="f-g">${allCats().map(c=>`<option ${ed&&ed.g===c?"selected":""}>${esc(c)}</option>`).join("")}<option value="__new">+ New category…</option></select></label>
+    <input id="f-n" placeholder="New category name" style="display:none">
+    <label class="mono">Price — set by category, edit anytime<input id="f-p" placeholder="Enter a price" value="${esc(ed?ed.p:"")}"></label>
+    <label class="mono">Sizes customers can pick (separate with commas)<input id="f-sz" placeholder="S, M, L, XL" value="${esc(ed?(ed.sz||[]).join(", "):"S, M, L, XL, XXL")}"></label>
+    <label class="mono">Colors customers can pick (separate with commas)<input id="f-cl" placeholder="Black, White, Purple" value="${esc(ed?(ed.cl||[]).join(", "):"")}"></label>
+    <div class="gen">
+      <span class="mono" style="color:var(--mut)">✦ Description generator</span>
+      <div class="g2">
+        <input id="g-col" placeholder="Color">
+        <input id="g-sz" placeholder="Size(s)" value="All sizes">
+        <select id="g-cond"><option selected>Brand new</option><option>New with tags</option><option>Like new</option><option>Gently used</option><option>Used</option></select>
+        <input id="g-mat" placeholder="Material" value="100% cotton">
+      </div>
+      <input id="g-vibe" placeholder="Vibe / style" value="streetwear">
+      <div class="btns"><button type="button" class="btn mono" id="gen">✦ From fields</button><button type="button" class="btn mono" id="gen2">↻ Another version</button></div>
+      <div class="note" style="margin:0">Fill the fields above and click “From fields” to generate a description. Edit freely below. Contact details are added automatically.</div>
     </div>
-  </div>`;
-  if(imgs.length>1){
-    $("thumbs").onclick=e=>{
-      const t=e.target.closest("img");
-      if(!t)return;
-      $("pic").style.backgroundImage=`url('${imgs[+t.dataset.k]}')`;
-      [...$("thumbs").children].forEach(x=>x.classList.toggle("on",x===t));
-    };
+    <label class="mono">Description (optional)<textarea id="f-d" rows="6" placeholder="Sizes, colors, details…">${esc(ed?ed.d:"")}</textarea></label>
+    <label class="mono">Extra contact (optional) — @sold.by.q_ and HeatIndexbyq@gmail.com are always shown<input id="f-c" placeholder="@yourhandle or https://…" value="${esc(ed?ed.c:"")}"></label>
+    <label class="mono">Photos (select as many as you like)<input id="f-i" type="file" accept="image/*" multiple></label>
+    <div class="opt" id="opt">
+      <label class="chk mono"><input type="checkbox" id="f-w" checked> White background</label>
+      <label class="mono" id="strw">Strength <input type="range" id="f-s" min="10" max="100" value="40"></label>
+      <div class="note" style="margin:0">Works best on plain or lightly textured backgrounds. If part of the item turns white, lower the strength; if background is left over, raise it.</div>
+    </div>
+    <div id="prev"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="add" class="cta mono">${ed?"Save changes":"Add to store"}</button>${ed?`<a class="btn mono" href="#manage" style="padding:14px 22px">Cancel</a>`:""}</div>
+    <div class="note" id="msg">${esc(status)}</div>
+  </div>
+  <div class="gen" id="site" style="margin-top:40px;max-width:640px"><span class="mono" style="color:var(--mut)">✎ Site text</span>
+    <label class="mono">Tagline under HEAT INDEX<textarea id="s-sub" rows="2" placeholder="Every streetwear drop in one clean list. Tap an item to see the details."></textarea></label>
+    <label class="mono">Scrolling banner (empty = your item names)<input id="s-mq" placeholder="e.g. NEW DROPS EVERY WEEK"></label>
+    <label class="mono">Footer<input id="s-foot" placeholder="${esc(FOOT)}"></label>
+    <span class="mono" style="color:var(--mut)">Category intro lines</span>
+    ${allCats().map(c=>`<label class="mono">${esc(c)}<input data-k="${ck(c)}" placeholder="${esc(TAG[c]||"The latest pieces in "+c+".")}"></label>`).join("")}
+    <div class="btns"><button type="button" class="cta mono" id="s-save">Save site text</button></div>
+    <div class="note" id="s-msg" style="margin:0">Empty boxes use the default wording.</div></div>
+  <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
+    <button type="button" class="btn mono" id="export">↓ Export backup</button>
+    <label class="btn mono" style="cursor:pointer">↑ Import backup<input type="file" id="import" accept=".json" style="display:none"></label>
+  </div>
+  <div class="list" id="list"></div>
+  <p class="note">Everything is saved in this browser. Use Export/Import to back up or move to another device. For a public website, host this file and share the link — visitors see the store, you manage it from the same link.</p>`;
+  $("f-i").onchange=async e=>{
+    const fs=[...e.target.files];
+    for(const f of fs)photos.push({im:await loadImg(f),out:""});
+    e.target.value="";
+    refresh();
+  };
+  $("prev").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+    if(a==="rm")photos.splice(i,1);
+    else if(a==="cover"){const [x]=photos.splice(i,1);photos.unshift(x)}
+    else if(a==="left"&&i>0){[photos[i-1],photos[i]]=[photos[i],photos[i-1]]}
+    else if(a==="right"&&i<photos.length-1){[photos[i+1],photos[i]]=[photos[i],photos[i+1]]}
+    refresh()};
+  $("prev").ondragstart=e=>{const f=e.target.closest&&e.target.closest("figure[data-i]");if(!f)return;dragFrom=+f.dataset.i;try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(dragFrom))}catch(_){}};
+  $("prev").ondragover=e=>{if(dragFrom!=null)e.preventDefault()};
+  $("prev").ondrop=e=>{e.preventDefault();const f=e.target.closest&&e.target.closest("figure[data-i]");if(!f||dragFrom==null)return;const to=+f.dataset.i;if(to!==dragFrom){const [x]=photos.splice(dragFrom,1);photos.splice(to,0,x)}dragFrom=null;refresh()};
+  $("prev").ondragend=()=>{dragFrom=null};
+  $("f-w").onchange=()=>{$("strw").style.display=$("f-w").checked?"grid":"none";refresh()};
+  let tm;$("f-s").oninput=()=>{clearTimeout(tm);tm=setTimeout(refresh,120)};
+  $("add").onclick=async()=>{
+    const t=$("f-t").value.trim(); if(!t){$("msg").textContent="Add a name first.";return}
+    const rec={t,g:($("f-g").value==="__new"?$("f-n").value.trim():$("f-g").value),p:$("f-p").value.trim(),d:$("f-d").value.trim(),c:$("f-c").value.trim(),sz:lst($("f-sz").value),cl:lst($("f-cl").value)};
+    const btn=$("add");btn.disabled=true;$("msg").textContent="Saving…";
+    try{
+      const imgs=finalImgs();
+      if(ed){saveItem({...ed,...rec,imgs,img:imgs[0]||""});status="Saved ✓";location.hash="manage";return}
+      saveItem({id:String(Date.now()),...rec,imgs,img:imgs[0]||"",created:Date.now()});
+      status="Added ✓";manage();
+    }catch(e){btn.disabled=false;$("msg").textContent="Couldn't save: "+((e&&e.message)||"please try again")}
+  };
+  let priceManual=!!(ed&&ed.p);
+  const applyPrice=()=>{if(priceManual)return;const v=$("f-g").value;$("f-p").value=PRICE[v]?"$"+PRICE[v]:""};
+  $("f-p").oninput=()=>{priceManual=true};
+  $("f-g").onchange=e=>{$("f-n").style.display=e.target.value==="__new"?"block":"none";applyPrice()};
+  if(!ed)applyPrice();
+  const doGen=()=>{if(!$("f-t").value.trim()){$("msg").textContent="Add a name first so the description has something to work with.";return}$("msg").textContent="";$("f-d").value=genDesc()};
+  $("gen").onclick=doGen;$("gen2").onclick=doGen;
+  refresh();
+  renderList();
+  siteDirty=false;fillSite();
+  $("site").oninput=()=>{siteDirty=true};
+  $("s-save").onclick=()=>{
+    const o={},v=(k,x)=>{x=String(x||"").trim().slice(0,300);if(x)o[k]=x};
+    v("sub",$("s-sub").value);v("mq",$("s-mq").value);v("foot",$("s-foot").value);
+    document.querySelectorAll("#site [data-k]").forEach(i=>v(i.dataset.k,i.value));
+    site=o;siteDirty=false;saveData();$("s-msg").textContent="Saved ✓ — open the storefront to see it.";if($("foot"))$("foot").textContent=S("foot",FOOT);
+  };
+  $("export").onclick=()=>{
+    const blob=new Blob([JSON.stringify({items,site},null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="heat-index-backup.json";a.click();
+  };
+  $("import").onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);if(d.items)items=d.items;if(d.site)site=d.site;saveData();status="Imported ✓";manage()}catch(_){alert("Invalid backup file")}};
+    r.readAsText(f);
+  };
+}
+function fillSite(){
+  if(!$("s-sub")||siteDirty)return;
+  $("s-sub").value=site.sub||"";$("s-mq").value=site.mq||"";$("s-foot").value=site.foot||"";
+  document.querySelectorAll("#site [data-k]").forEach(i=>{i.value=site[i.dataset.k]||""})}
+function renderList(){
+  $("list").innerHTML=items.length?items.map(i=>`<div class="row">${i.img?`<img src="${i.img}" alt="">`:""}<div class="t">${esc(i.t)} <span class="mono" style="color:var(--mut)">${esc(i.g||"")}</span></div><a class="btn mono" href="#item-${i.id}">View</a><a class="btn mono" href="#edit-${i.id}">Edit</a><button class="btn mono" data-del="${i.id}">Delete</button></div>`).join(""):`<div class="row mono" style="color:var(--mut)">No items yet</div>`;
+  $("list").onclick=async e=>{const d=e.target.dataset.del;if(d&&confirmDel(d)){armed=null;e.target.disabled=true;e.target.textContent="…";try{deleteItem(d);status="";renderList()}catch(err){$("msg").textContent="Couldn't delete";e.target.disabled=false;e.target.textContent="Delete"}}};
+}
+let armed=null;
+function confirmDel(id){
+  const b=document.querySelector(`[data-del="${id}"]`);
+  if(armed===id)return true;
+  armed=id;b.textContent="Sure?";setTimeout(()=>{armed=null;if(b)b.textContent="Delete"},2500);return false;
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function genDesc(ai){
+  const v=id=>($(id)?$(id).value.trim():"");
+  const t=v("f-t")||"This piece";
+  const col=v("g-col"),sz=v("g-sz")||"All sizes",cond=v("g-cond")||"Brand new",mat=v("g-mat")||"100% cotton",vibe=v("g-vibe")||"streetwear";
+  let g=$("f-g").value==="__new"?v("f-n"):$("f-g").value;g=(g||"piece").toLowerCase();
+  const open=pick([
+    `${t}${vibe?" — "+vibe:""}.`,
+    `Fresh in: ${t}.${vibe?" "+cap(vibe)+".":""}`,
+    `${t}. ${vibe?cap(vibe)+" ":""}${g} ready for your rotation.`
+  ]);
+  const lines=[col&&`• Color: ${col}`,sz&&`• Size: ${sz}`,cond&&`• Condition: ${cond}`,mat&&`• Material: ${mat}`].filter(Boolean);
+  const close=pick([
+    "DM @sold.by.q_ or email HeatIndexbyq@gmail.com for more photos, measurements or shipping.",
+    "Questions? DM @sold.by.q_ or email HeatIndexbyq@gmail.com before you grab it.",
+    "To reserve or ask about sizing, DM @sold.by.q_ or email HeatIndexbyq@gmail.com."
+  ]);
+  return [ai||open,lines.join("\n"),close].filter(Boolean).join("\n\n")}
+let srcImg=null,photos=[],dragFrom=null;
+const finalImgs=()=>photos.map(p=>p.u||p.out);
+function loadImg(file){return new Promise(res=>{
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.src=r.result};
+  r.readAsDataURL(file)})}
+function scaled(im,m=800){
+  const s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c}
+function whiten(c,strength){
+  const w=c.width,h=c.height,ctx=c.getContext("2d"),img=ctx.getImageData(0,0,w,h),d=img.data;
+  const edge=[];
+  for(let x=0;x<w;x++){edge.push(x,(h-1)*w+x)}
+  for(let y=0;y<h;y++){edge.push(y*w,y*w+w-1)}
+  const med=ch=>{const a=edge.map(p=>d[p*4+ch]).sort((a,b)=>a-b);return a[a.length>>1]};
+  const R=med(0),G=med(1),B=med(2);
+  const tol=strength*strength/100*1.0+strength*0.6, step=Math.max(6,strength*.45);
+  const dist=(i,r,g,b)=>Math.hypot(d[i]-r,d[i+1]-g,d[i+2]-b);
+  const bg=new Uint8Array(w*h),stack=[];
+  for(const p of edge){if(!bg[p]&&dist(p*4,R,G,B)<tol){bg[p]=1;stack.push(p)}}
+  while(stack.length){
+    const p=stack.pop(),x=p%w,y=(p/w)|0,i=p*4;
+    const nb=[];if(x>0)nb.push(p-1);if(x<w-1)nb.push(p+1);if(y>0)nb.push(p-w);if(y<h-1)nb.push(p+w);
+    for(const n of nb){if(bg[n])continue;const j=n*4;
+      if(dist(j,R,G,B)<tol*1.5&&dist(j,d[i],d[i+1],d[i+2])<step){bg[n]=1;stack.push(n)}}
+  }
+  const out=new Uint8ClampedArray(d);
+  for(let p=0;p<w*h;p++){
+    const i=p*4;
+    if(bg[p]){out[i]=out[i+1]=out[i+2]=255;continue}
+    const x=p%w,y=(p/w)|0;
+    if((x>0&&bg[p-1])||(x<w-1&&bg[p+1])||(y>0&&bg[p-w])||(y<h-1&&bg[p+w])){
+      out[i]=(d[i]+255)>>1;out[i+1]=(d[i+1]+255)>>1;out[i+2]=(d[i+2]+255)>>1}
+  }
+  img.data.set(out);ctx.putImageData(img,0,0);
+  return c}
+function refresh(){
+  const on=$("f-w").checked,st=+$("f-s").value,key=on+":"+st;
+  $("opt").classList.toggle("on",photos.some(p=>p.im));
+  for(const p of photos){
+    if(!p.im||p.key===key)continue;
+    const base=scaled(p.im);
+    if(!on)p.out=base.toDataURL("image/jpeg",.8);
+    else{const c=document.createElement("canvas");c.width=base.width;c.height=base.height;c.getContext("2d").drawImage(base,0,0);p.out=whiten(c,st).toDataURL("image/jpeg",.85)}
+    p.key=key}
+  drawPrev()}
+function drawPrev(){
+  const n=photos.length;
+  $("prev").innerHTML=n?`<div class="pv">${photos.map((p,i)=>`<figure draggable="true" data-i="${i}" class="${i===0?"cover":""}"><img src="${p.u||p.out}" alt="" draggable="false">${i===0?`<span class="covtag mono">★ Cover</span>`:""}<figcaption class="pbtns"><button type="button" class="btn mono" data-a="left" data-i="${i}" ${i===0?"disabled":""}>◀</button><button type="button" class="btn mono" data-a="right" data-i="${i}" ${i===n-1?"disabled":""}>▶</button>${i?`<button type="button" class="btn mono" data-a="cover" data-i="${i}">★ Cover</button>`:""}<button type="button" class="btn mono" data-a="rm" data-i="${i}">✕</button></figcaption></figure>`).join("")}</div><div class="note">${n} photo${n>1?"s":""} — drag to reorder or use ◀ ▶. The first photo is the cover (thumbnail). The background setting applies to newly added photos.</div>`:""}
+
+function route(){render();window.scrollTo(0,0);const v=$("view");v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter")}
+function render(){
+  applyTint(null);document.onkeydown=null;
+  const h=location.hash.slice(1)||"home";
+  $("mlink").style.display=canEdit?"":"none";
+  $("count").textContent=pad(items.length)+" items";
+  if($("foot"))$("foot").textContent=S("foot",FOOT);
+  if(h==="manage")manage();
+  else if(h.startsWith("edit-"))manage(h.slice(5));
+  else if(h.startsWith("item-"))item(h.slice(5));
+  else if(h.startsWith("cat-")){tag=allCats().find(c=>slug(c)===h.slice(4))||"All";home()}
+  else{tag="All";home()}
+}
+addEventListener("hashchange",route);
+$("theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light"};
+try{
+  loadData();
+  route();
+}catch(err){
+  document.body.innerHTML = "<pre style='padding:20px;color:red;font-family:monospace'>Error: "+err.message+"\n\n"+err.stack+"</pre>";
+  console.error(err);
+}
+
+let currentBuyItem = null;
+function openBuy(id){
+  const it = items.find(x => String(x.id) === String(id));
+  if(!it) return;
+  currentBuyItem = it;
+  $("buyitemname").textContent = it.t + " — " + it.p;
+  const sel = $("buysize");
+  sel.innerHTML = "";
+  if(it.sz && it.sz.length){
+    it.sz.forEach(s => {
+      const o = document.createElement("option");
+      o.value = s; o.textContent = s;
+      sel.appendChild(o);
+    });
+  } else {
+    const o = document.createElement("option");
+    o.value = "One Size"; o.textContent = "One Size";
+    sel.appendChild(o);
+  }
+  $("buyform").style.display = "";
+  $("orderresult").style.display = "none";
+  $("buymodal").classList.add("on");
+}
+
+async function payWithStripe(itemName, amount, quantity, email) {
+  try {
+    const res = await fetch("/api/create-checkout-session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ itemName, amount, quantity, customerEmail: email })
+    });
+    const data = await res.json();
+    if (data.url) {
+      window.location = data.url;
+    } else {
+      alert(data.error || "Could not start Stripe checkout");
+    }
+  } catch (err) {
+    alert("Stripe checkout failed: " + err.message);
   }
 }
-function manage(){
-  $("view").innerHTML=`
-  <h1 style="font-size:48px">Manage</h1>
-  <div class="list" id="list"></div>
-  <p style="margin-top:20px"><a class="cta" href="#edit">+ Add item</a></p>`;
-  $("list").innerHTML=items.map(i=>`<div class="row"><div class="t">${esc(i.t)}</div><span class="mono">${esc(i.p)}</span><a class="btn" href="#edit-${i.id}">Edit</a><button class="btn" data-del="${i.id}">Delete</button></div>`).join("")||"<div class='row'>No items</div>";
-  $("list").onclick=e=>{const b=e.target.closest("[data-del]");if(b&&confirm("Delete?")){items=items.filter(x=>String(x.id)!==b.dataset.del);saveItems();manage()}};
-}
-function edit(id){
-  const ed=id?items.find(x=>String(x.id)===String(id)):null;
-  const it=ed||{t:"",g:"Tees",p:"$50",d:"",sz:["S","M","L","XL"],cl:[],img:"",imgs:[]};
-  $("view").innerHTML=`
-  <h1 style="font-size:48px">${ed?"Edit":"Add"} item</h1>
-  <div class="form">
-    <label>Name<input id="f-t" value="${esc(it.t)}"></label>
-    <label>Category<input id="f-g" value="${esc(it.g)}"></label>
-    <label>Price<input id="f-p" value="${esc(it.p)}"></label>
-    <label>Description<textarea id="f-d" rows="4">${esc(it.d||"")}</textarea></label>
-    <div class="gen">
-      <button type="button" class="btn" id="gen">Generate description</button>
-    </div>
-    <label>Sizes<input id="f-sz" value="${esc((it.sz||[]).join(", "))}"></label>
-    <label>Colors<input id="f-cl" value="${esc((it.cl||[]).join(", "))}"></label>
-    <div class="pv" id="pv"></div>
-    <label>Add photos<input type="file" id="files" accept="image/*" multiple></label>
-    <button id="save" class="cta" style="margin-top:16px">Save</button>
-  </div>`;
-  let imgs=it.imgs&&it.imgs.length?it.imgs.slice():(it.img?[it.img]:[]);
-  const renderPv=()=>{$("pv").innerHTML=imgs.map((u,n)=>`<figure class="${n===0?"cover":""}"><img src="${u}"><figcaption>${n===0?"Cover":"Photo "+(n+1)}</figcaption><button type="button" class="btn" data-rm="${n}">×</button></figure>`).join("")};
-  renderPv();
-  $("pv").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){imgs.splice(+b.dataset.rm,1);renderPv()}};
-  $("files").onchange=async e=>{for(const f of e.target.files){const u=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)});imgs.push(u)}renderPv();e.target.value=""};
-  $("gen").onclick=()=>{
-    const name=$("f-t").value.trim()||"Item";
-    const cat=$("f-g").value.trim()||"piece";
-    $("f-d").value=`${name} — a clean ${cat.toLowerCase()} from Heat Index by Q. 100% cotton, relaxed streetwear fit. Bold graphic. All sizes available.`;
+
+function closeBuy(){ $("buymodal").classList.remove("on"); }
+function submitOrder(e){
+  e.preventDefault();
+  const it = currentBuyItem;
+  const order = {
+    item: it.t,
+    price: it.p,
+    size: $("buysize").value,
+    qty: $("buyqty").value,
+    name: $("buyname").value,
+    email: $("buyemail").value,
+    phone: $("buyphone").value,
+    address: $("buyaddr").value,
+    notes: $("buynotes").value,
+    time: new Date().toISOString()
   };
-  $("save").onclick=()=>{
-    const o={id:ed?ed.id:String(Date.now()),t:$("f-t").value.trim(),g:$("f-g").value.trim(),p:$("f-p").value.trim(),d:$("f-d").value,sz:$("f-sz").value.split(",").map(s=>s.trim()).filter(Boolean),cl:$("f-cl").value.split(",").map(s=>s.trim()).filter(Boolean),img:imgs[0]||"",imgs,created:ed?ed.created:Date.now()};
-    if(!o.t)return alert("Name required");
-    if(ed){const i=items.findIndex(x=>String(x.id)===String(ed.id));items[i]=o}else items.unshift(o);
-    saveItems();location.hash="manage";
-  };
+  // Save locally for the seller
+  const orders = JSON.parse(localStorage.getItem("hi_orders") || "[]");
+  orders.push(order);
+  localStorage.setItem("hi_orders", JSON.stringify(orders));
+
+  // Calculate total and go straight to Stripe
+  const priceNum = parseFloat(String(it.p).replace(/[^0-9.]/g,"")) || 0;
+  const total = (priceNum * (parseInt(order.qty)||1)).toFixed(2);
+  payWithStripe(it.t, total, order.qty, order.email);
+  return false;
 }
-function route(){
-  const h=location.hash.slice(1)||"home";
-  if(h==="home"||h.startsWith("cat-")){tag=h.startsWith("cat-")?(allCats().find(c=>slug(c)===h.slice(4))||"All"):"All";home()}
-  else if(h.startsWith("item-"))item(h.slice(5));
-  else if(h==="manage")manage();
-  else if(h==="edit")edit();
-  else if(h.startsWith("edit-"))edit(h.slice(5));
-  else home();
-}
-let currentBuyItem=null;
-function openBuy(id){
-  const it=items.find(x=>String(x.id)===String(id));
-  if(!it)return;
-  currentBuyItem=it;
-  const modal=document.getElementById("buymodal")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"buymodal",className:"modal on",innerHTML:`
-    <div class="modalbox">
-      <h2>Order</h2>
-      <p id="buyitemname"></p>
-      <form id="buyform">
-        <label>Size<select id="buysize"></select></label>
-        <label>Qty<input type="number" id="buyqty" value="1" min="1"></label>
-        <label>Name<input id="buyname" required></label>
-        <label>Email<input type="email" id="buyemail" required></label>
-        <label>Address<textarea id="buyaddr" required></textarea></label>
-        <button type="submit" class="cta" style="width:100%;margin-top:12px">Pay with Stripe</button>
-        <button type="button" class="btn" style="width:100%;margin-top:8px" onclick="document.getElementById('buymodal').classList.remove('on')">Cancel</button>
-      </form>
-    </div>`}));
-  modal.classList.add("on");
-  document.getElementById("buyitemname").textContent=it.t+" — "+it.p;
-  const sel=document.getElementById("buysize");
-  sel.innerHTML=(it.sz&&it.sz.length?it.sz:["One Size"]).map(s=>`<option>${s}</option>`).join("");
-  document.getElementById("buyform").onsubmit=e=>{
-    e.preventDefault();
-    const qty=document.getElementById("buyqty").value;
-    const price=parseFloat(String(it.p).replace(/[^0-9.]/g,""))||0;
-    const total=(price*qty).toFixed(2);
-    fetch("/api/create-checkout-session",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({itemName:it.t,amount:total,quantity:qty,customerEmail:document.getElementById("buyemail").value})
-    }).then(r=>r.json()).then(d=>{if(d.url)location=d.url;else alert(d.error||"Error")}).catch(()=>alert("Stripe not available (needs server)"));
-  };
-}
-$("theme").onclick=e=>{e.preventDefault();document.documentElement.dataset.theme=document.documentElement.dataset.theme==="light"?"":"light";$("theme").textContent=document.documentElement.dataset.theme==="light"?"Dark":"Light"};
-$("lbx").onclick=()=>$("lb").classList.remove("on");
-window.onhashchange=route;
-loadData();route();
-</script>
-</body>
-</html>
+
