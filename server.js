@@ -26,8 +26,17 @@ function normalizeProduct(input) {
   if (!t) throw new Error("Add a product name.");
   if (!cents || cents > 10000000) throw new Error("Enter a valid price.");
   const list = (value, limit = 20) => [...new Set((Array.isArray(value) ? value : String(value || "").split(",")).map(x => String(x).trim().slice(0, 40)).filter(Boolean))].slice(0, limit);
-  const imgs = list(input.imgs || (input.img ? [input.img] : []), 5).map(x => x.slice(0, 2000));
-  const img = String(input.img || imgs[0] || "").trim().slice(0, 2000);
+  const normalizeImage = (value) => {
+    const image = String(value || "").trim();
+    if (!image) return "";
+    if (image.length <= 2000 && /^https?:\/\/\S+$/i.test(image)) return image;
+    if (image.length <= 2500000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) return image;
+    throw new Error("Choose a JPG, PNG, or WebP image.");
+  };
+  const imageInputs = Array.isArray(input.imgs) ? input.imgs : (input.imgs || input.img ? [input.imgs || input.img] : []);
+  const img = normalizeImage(input.img || imageInputs[0] || "");
+  const imgs = [...new Set(imageInputs.map(normalizeImage).filter(Boolean))].slice(0, 5);
+  if (img && !imgs.includes(img)) imgs.unshift(img);
   return {
     id: String(input.id || Date.now()), t, g, p: `$${(cents / 100).toFixed(2).replace(/\.00$/, "")}`,
     d: String(input.d || "").trim().slice(0, 3000), c: String(input.c || "").trim().slice(0, 300),
@@ -172,3 +181,4 @@ async function start() {
   app.listen(port, "0.0.0.0", () => console.log(`Heat Index running on port ${port}`));
 }
 start().catch(err => { console.error("Startup failed:", err); process.exit(1); });
+
