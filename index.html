@@ -158,6 +158,14 @@ let canEdit=true,loaded=true;
 
 function loadData(){
   try{
+    items = JSON.parse(localStorage.getItem("hi_items") || "[]") || [];
+    site = JSON.parse(localStorage.getItem("hi_site") || "{}") || {};
+  } catch(e) {
+    items = [];
+    site = {};
+  }
+}(){
+  try{
     items=JSON.parse(localStorage.getItem("hi_items")||"[]")||[];
     site=JSON.parse(localStorage.getItem("hi_site")||"{}")||{};
   }catch(e){items=[];site={}}
