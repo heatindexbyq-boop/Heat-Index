@@ -95,7 +95,7 @@ app.post("/api/stripe-webhook", express.raw({ type: "application/json" }), async
   }
 });
 
-app.use(express.json({ limit: "6mb" }));
+app.use(express.json({ limit: "10mb" }));
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
