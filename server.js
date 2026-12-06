@@ -39,7 +39,7 @@ function sign(value) {
   return crypto.createHmac("sha256", process.env.ADMIN_SESSION_SECRET).update(value).digest("hex");
 }
 function validAdmin(req) {
-  const token = req.cookies?.hi_admin || "";
+  const token = String(req.headers.cookie || "").split(";").map(part => part.trim()).find(part => part.startsWith("hi_admin="))?.slice("hi_admin=".length) || "";
   const [expires, mac] = token.split(".");
   if (!expires || !mac || Number(expires) < Date.now() || !process.env.ADMIN_SESSION_SECRET) return false;
   const expected = sign(expires);
