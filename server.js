@@ -42,8 +42,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
       shipping_address_collection: {
         allowed_countries: ["CA", "MX", "US"],
       },
-      saved_payment_method_options: {
-        payment_method_save: "enabled",
+     
       },
       integration_identifier: "hosted_web_0002",
       origin_context: "web",
