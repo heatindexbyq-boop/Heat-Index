@@ -158,6 +158,9 @@ app.post("/api/create-checkout-session", async (req, res) => {
     const origin = process.env.DOMAIN || `${req.protocol}://${req.get("host")}`;
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      customer_creation: "always",
+      phone_number_collection: { enabled: true },
+      shipping_address_collection: { allowed_countries: ["US"] },
       line_items: [{ quantity: qty, price_data: { currency: "usd", unit_amount: unitAmount, product_data: { name: product.t, description: [size && `Size: ${size}`, color && `Color: ${color}`].filter(Boolean).join(" · ") || undefined } } }],
       success_url: `${origin}/?order=success#home`,
       cancel_url: `${origin}/?order=cancel#item-${encodeURIComponent(product.id)}`,
