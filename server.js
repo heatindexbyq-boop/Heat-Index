@@ -102,9 +102,15 @@ app.use((req, res, next) => {
   next();
 });
 
+const defaultMensShoeSizes = ["7", "8", "9", "10", "11", "12", "13"];
+
 async function getProducts() {
   const result = await pool.query("SELECT data FROM products ORDER BY (data->>'created')::bigint DESC");
-  return result.rows.map(row => row.data);
+  return result.rows.map(({ data }) =>
+    data.g?.toLowerCase() === "sneakers" && !data.sz?.length
+      ? { ...data, sz: defaultMensShoeSizes }
+      : data
+  );
 }
 async function upsertProduct(product) {
   await pool.query("INSERT INTO products (id, data) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data", [product.id, product]);
